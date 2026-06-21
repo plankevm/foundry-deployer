@@ -17,6 +17,8 @@ struct BuildOptions {
     bool moduleNameSet;
     string backend;
     Dependency[] dependencies;
+    bool overrideDefaultEvmVersion;
+    string evmVersion;
 }
 
 using BuildOptionsLib for BuildOptions global;
@@ -77,6 +79,16 @@ library BuildOptionsLib {
         self.dependencies = dependencies;
         return self;
     }
+
+    function withEvmVersion(BuildOptions memory self, string memory version)
+        internal
+        pure
+        returns (BuildOptions memory)
+    {
+        self.overrideDefaultEvmVersion = true;
+        self.evmVersion = version;
+        return self;
+    }
 }
 
 // forge-lint: disable-start(mixed-case-function)
@@ -99,6 +111,8 @@ abstract contract PlankDeployer {
         opt.moduleNameSet = false;
         opt.backend = "sir-debug";
         opt.dependencies = new Dependency[](0);
+        opt.overrideDefaultEvmVersion = false;
+        opt.evmVersion = "";
     }
 
     function plankBuildFFI(string memory root, BuildOptions memory opt) internal returns (bytes memory) {
@@ -135,6 +149,10 @@ abstract contract PlankDeployer {
             args.push("--dep");
             args.push(string.concat(opt.dependencies[i].name, "=", opt.dependencies[i].path));
         }
+        if (opt.overrideDefaultEvmVersion) {
+            args.push("--evm-version");
+            args.push(opt.evmVersion);
+        }
 
         return vmFFI(args.intoArray());
     }
@@ -170,4 +188,3 @@ abstract contract PlankDeployer {
 }
 
 // forge-lint: disable-end(mixed-case-function)
-
