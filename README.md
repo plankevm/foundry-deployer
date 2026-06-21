@@ -61,3 +61,7 @@ pattern:
   the `--module-name` flag)
 - `self.dependency(name: string, path: string)`: configures a dependency
   (equivalent to `--dep <name>=<path>`)
+
+> [!NOTE]
+> For new flags that are not supported by the SDK you can use the
+> `.extraArg("--some-new-flag")` builder method to append custom flags.
