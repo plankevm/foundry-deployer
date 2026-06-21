@@ -19,6 +19,7 @@ struct BuildOptions {
     Dependency[] dependencies;
     bool overrideDefaultEvmVersion;
     string evmVersion;
+    PushableStrings extraArgs;
 }
 
 using BuildOptionsLib for BuildOptions global;
@@ -89,6 +90,11 @@ library BuildOptionsLib {
         self.evmVersion = version;
         return self;
     }
+
+    function extraArg(BuildOptions memory self, string memory arg) internal pure returns (BuildOptions memory) {
+        self.extraArgs.push(arg);
+        return self;
+    }
 }
 
 // forge-lint: disable-start(mixed-case-function)
@@ -113,6 +119,7 @@ abstract contract PlankDeployer {
         opt.dependencies = new Dependency[](0);
         opt.overrideDefaultEvmVersion = false;
         opt.evmVersion = "";
+        opt.extraArgs = PushableStrings({length: 0, inner: new string[](1)});
     }
 
     function plankBuildFFI(string memory root, BuildOptions memory opt) internal returns (bytes memory) {
@@ -152,6 +159,11 @@ abstract contract PlankDeployer {
         if (opt.overrideDefaultEvmVersion) {
             args.push("--evm-version");
             args.push(opt.evmVersion);
+        }
+
+        string[] memory extraArgs = opt.extraArgs.intoArray();
+        for (uint256 i = 0; i < extraArgs.length; i++) {
+            args.push(extraArgs[i]);
         }
 
         return vmFFI(args.intoArray());
