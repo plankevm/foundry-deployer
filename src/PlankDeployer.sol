@@ -24,7 +24,6 @@ struct BuildOptions {
 using BuildOptionsLib for BuildOptions global;
 
 library BuildOptionsLib {
-
     function disableOptimizations(BuildOptions memory self) internal pure returns (BuildOptions memory) {
         self.optimizationsEnabled = false;
         self.optimizations = "";
